@@ -208,12 +208,66 @@
     // ese botón es el que vas a usar en el TODO 2 para abrir el modal.
     // ==================================================================
     $('#btn-agregar').on('click', function () {
-      // tu código va aquí
+      // 1. Obtenemos todos los checkboxes que estén marcados
+      const seleccionados = $('#catalogo-lista input:checked');
+
+      // Si hay al menos un seleccionado, ocultamos el texto de "equipo vacío"
+      if (seleccionados.length > 0) {
+        $('#equipo-vacio').hide();
+      }
+
+      // 2. Recorremos cada checkbox marcado
+      seleccionados.each(function () {
+        const id = $(this).val(); // Obtenemos el ID del checkbox
+        const personaje = catalogoPorId[id]; // Buscamos los datos en el objeto que ya está en memoria
+
+        // 3. Armamos la estructura de la Card de Bootstrap
+        const cardHTML = `
+          <div class="col">
+            <div class="card h-100 shadow-sm">
+              <img src="${personaje.image}" class="card-img-top" alt="${personaje.name}">
+              <div class="card-body">
+                <h5 class="card-title">${personaje.name}</h5>
+                <p class="card-text">${personaje.status} - ${personaje.species}</p>
+                <!-- Botón obligatorio para el TODO 2 con la clase y el data-id -->
+                <button class="btn btn-primary btn-ver-detalle" data-id="${personaje.id}">
+                  Ver detalle
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // 4. Insertamos la tarjeta en el contenedor
+        $('#mi-equipo').append(cardHTML);
+        
+        // Limpiamos el checkbox para que no quede marcado en el catálogo
+        $(this).prop('checked', false);
+      });
     });
 
     // ==================================================================
     // TODO 2 (obligatorio) — Abrir el modal de detalle.
-    //
+    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
+      // 1. Leemos el ID guardado en el atributo data-id del botón
+      const id = $(this).data('id');
+
+      // 2. Buscamos la información del personaje en el objeto en memoria
+      const personaje = catalogoPorId[id];
+
+      // 3. Llenamos los elementos del modal con los datos
+      $('#modalDetalleTitulo').text(personaje.name);
+      $('#modalDetalle-imagen').attr('src', personaje.image).attr('alt', personaje.name);
+      $('#modalDetalle-estado').text(personaje.status);
+      $('#modalDetalle-especie').text(personaje.species);
+      $('#modalDetalle-origen').text(personaje.origin.name);
+      $('#modalDetalle-ubicacion').text(personaje.location.name);
+
+      // 4. Mostramos el modal usando la API de Bootstrap 5 (JavaScript puro)
+      const modalElemento = document.getElementById('modalDetalle');
+      const miModal = new bootstrap.Modal(modalElemento);
+      miModal.show();
+    });
     // Las cards de #mi-equipo se crean dinámicamente (no existen todavía
     // cuando la página carga), así que hay que "delegar" el evento sobre
     // un contenedor que sí exista desde el principio:
