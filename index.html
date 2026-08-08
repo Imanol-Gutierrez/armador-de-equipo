@@ -330,7 +330,47 @@
 
     // ==================================================================
     // TODO 4 (bonus avanzado) — AJAX encadenado.
-    //
+    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
+      const id = $(this).data('id');
+      const personaje = catalogoPorId[id];
+
+      // Llenamos los datos básicos
+      $('#modalDetalleTitulo').text(personaje.name);
+      $('#modalDetalle-imagen').attr('src', personaje.image).attr('alt', personaje.name);
+      $('#modalDetalle-estado').text(personaje.status);
+      $('#modalDetalle-especie').text(personaje.species);
+      $('#modalDetalle-origen').text(personaje.origin.name);
+      $('#modalDetalle-ubicacion').text(personaje.location.name);
+
+      // --- INICIO TODO 4 (AJAX Encadenado) ---
+      // 1. Limpiamos cualquier dato del planeta que haya quedado de un clic anterior
+      $('.extra-origen').remove();
+
+      // 2. Verificamos si hay una URL de origen (algunos personajes tienen origen "unknown" sin URL)
+      if (personaje.origin.url) {
+        $.ajax({
+          url: personaje.origin.url,
+          method: 'GET',
+          dataType: 'json'
+        }).done(function (dataPlaneta) {
+          // 3. Armamos el HTML con el tipo de planeta y lo insertamos en el modal
+          const infoPlaneta = `
+            <p class="mb-1 extra-origen text-primary">
+              <strong>Tipo de origen:</strong> ${dataPlaneta.type || 'Desconocido'} 
+              (${dataPlaneta.dimension || 'Dimensión desconocida'})
+            </p>`;
+          
+          // Lo inyectamos justo después del bloque de "Última ubicación"
+          $('#modalDetalle-ubicacion').parent().after(infoPlaneta);
+        });
+      }
+      // --- FIN TODO 4 ---
+
+      // Mostramos el modal usando Bootstrap 5 nativo
+      const modalElemento = document.getElementById('modalDetalle');
+      const miModal = new bootstrap.Modal(modalElemento);
+      miModal.show();
+    });
     // personaje.origin.url (si no está vacío) es la URL completa a otro
     // endpoint de la misma API con el detalle del planeta de origen. En
     // el handler del TODO 2, antes de mostrar el modal, hacé un segundo
