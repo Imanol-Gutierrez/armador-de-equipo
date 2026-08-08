@@ -208,40 +208,51 @@
     // ese botón es el que vas a usar en el TODO 2 para abrir el modal.
     // ==================================================================
     $('#btn-agregar').on('click', function () {
-      // 1. Obtenemos todos los checkboxes que estén marcados
       const seleccionados = $('#catalogo-lista input:checked');
+      
+      // Limpiamos cualquier aviso previo antes de procesar
+      $('#catalogo-aviso').text('');
 
-      // Si hay al menos un seleccionado, ocultamos el texto de "equipo vacío"
-      if (seleccionados.length > 0) {
-        $('#equipo-vacio').hide();
-      }
-
-      // 2. Recorremos cada checkbox marcado
       seleccionados.each(function () {
-        const id = $(this).val(); // Obtenemos el ID del checkbox
-        const personaje = catalogoPorId[id]; // Buscamos los datos en el objeto que ya está en memoria
+        // Asegurarnos de usar el ID como número, igual que viene de la API
+        const id = parseInt($(this).val()); 
+        const personaje = catalogoPorId[id];
 
-        // 3. Armamos la estructura de la Card de Bootstrap
-        const cardHTML = `
-          <div class="col">
-            <div class="card h-100 shadow-sm">
-              <img src="${personaje.image}" class="card-img-top" alt="${personaje.name}">
-              <div class="card-body">
-                <h5 class="card-title">${personaje.name}</h5>
-                <p class="card-text">${personaje.status} - ${personaje.species}</p>
-                <!-- Botón obligatorio para el TODO 2 con la clase y el data-id -->
-                <button class="btn btn-primary btn-ver-detalle" data-id="${personaje.id}">
-                  Ver detalle
-                </button>
+        // TODO 3: Validar si el personaje YA está en el Set equipoActual
+        if (equipoActual.has(id)) {
+          // Si ya está, mostramos un aviso y no hacemos nada más con este personaje
+          $('#catalogo-aviso').text('Un personaje seleccionado ya está en tu equipo.');
+        } else {
+          // Si no está, lo agregamos al Set
+          equipoActual.add(id);
+          $('#equipo-vacio').hide(); // Ocultamos el texto de vacío
+
+          // Armamos la Card agregando el nuevo botón "Quitar"
+          const cardHTML = `
+            <div class="col">
+              <div class="card h-100 shadow-sm">
+                <img src="${personaje.image}" class="card-img-top" alt="${personaje.name}">
+                <div class="card-body">
+                  <h5 class="card-title">${personaje.name}</h5>
+                  <p class="card-text">${personaje.status} - ${personaje.species}</p>
+                  <div class="d-flex justify-content-between">
+                    <button class="btn btn-primary btn-ver-detalle btn-sm" data-id="${personaje.id}">
+                      Detalle
+                    </button>
+                    <!-- Nuevo botón para quitar del equipo -->
+                    <button class="btn btn-danger btn-quitar btn-sm" data-id="${personaje.id}">
+                      Quitar
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        `;
+          `;
 
-        // 4. Insertamos la tarjeta en el contenedor
-        $('#mi-equipo').append(cardHTML);
+          $('#mi-equipo').append(cardHTML);
+        }
         
-        // Limpiamos el checkbox para que no quede marcado en el catálogo
+        // Desmarcamos el checkbox del catálogo
         $(this).prop('checked', false);
       });
     });
@@ -292,7 +303,21 @@
 
     // ==================================================================
     // TODO 3 (casa) — No permitir duplicados.
-    //
+    $('#mi-equipo').on('click', '.btn-quitar', function () {
+      const id = $(this).data('id'); // Leemos el ID del botón
+
+      // 1. Lo eliminamos del Set de la memoria
+      equipoActual.delete(id);
+
+      // 2. Buscamos el contenedor padre con la clase '.col' más cercano y lo eliminamos del HTML
+      $(this).closest('.col').remove();
+
+      // 3. Comprobamos si el equipo quedó vacío
+      if (equipoActual.size === 0) {
+        $('#equipo-vacio').show();
+        $('#catalogo-aviso').text(''); // Limpiamos avisos por si acaso
+      }
+    });
     // Usando el Set "equipoActual" declarado arriba: antes de agregar un
     // personaje en el TODO 1, si su id ya está en equipoActual, saltarlo
     // y avisar en #catalogo-aviso (por ejemplo: "Ese personaje ya está en
