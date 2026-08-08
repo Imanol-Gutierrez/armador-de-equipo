@@ -253,7 +253,8 @@
         }
         
         // Desmarcamos el checkbox del catálogo
-        $(this).prop('checked', false);
+        $(this).prop('checked', false).prop('disabled', true);
+        $(this).closest('label').addClass('opacity-50 bg-light');
       });
     });
 
@@ -304,18 +305,24 @@
     // ==================================================================
     // TODO 3 (casa) — No permitir duplicados.
     $('#mi-equipo').on('click', '.btn-quitar', function () {
-      const id = $(this).data('id'); // Leemos el ID del botón
+      const id = $(this).data('id');
 
       // 1. Lo eliminamos del Set de la memoria
       equipoActual.delete(id);
 
-      // 2. Buscamos el contenedor padre con la clase '.col' más cercano y lo eliminamos del HTML
+      // 2. Buscamos el contenedor padre y lo eliminamos del HTML
       $(this).closest('.col').remove();
+
+      // --- NUEVO: Volvemos a habilitar el personaje en el catálogo ---
+      const checkboxCatalogo = $(`#catalogo-lista input[value="${id}"]`);
+      checkboxCatalogo.prop('disabled', false);
+      checkboxCatalogo.closest('label').removeClass('opacity-50 bg-light');
+      // --------------------------------------------------------------
 
       // 3. Comprobamos si el equipo quedó vacío
       if (equipoActual.size === 0) {
         $('#equipo-vacio').show();
-        $('#catalogo-aviso').text(''); // Limpiamos avisos por si acaso
+        $('#catalogo-aviso').text('');
       }
     });
     // Usando el Set "equipoActual" declarado arriba: antes de agregar un
